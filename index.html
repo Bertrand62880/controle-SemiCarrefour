@@ -1,0 +1,2883 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Rapport de Contrôle Semi-Remorque</title>
+  <style>
+    /* =========================================================================
+       VARIABLES & RÉINITIALISATION (100% HORS-LIGNE, SANS DÉPENDANCE EXTERNE)
+       ========================================================================= */
+    :root {
+      --navy-dark: #0f172a;
+      --navy-primary: #1e3a8a;
+      --navy-light: #2563eb;
+      --green-ok: #16a34a;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+      --red-ko: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --orange-warn: #ea580c;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 48px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      line-height: 1.45;
+    }
+
+    /* =========================================================================
+       EN-TÊTE & ONGLETS DE NAVIGATION
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-primary) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    }
+
+    .header-top {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 16px 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .header-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .offline-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #86efac;
+      white-space: nowrap;
+    }
+
+    /* Barre à 2 onglets */
+    .nav-tabs {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      padding: 12px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 12px 12px 0 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--slate-100);
+      color: var(--navy-dark);
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Barre de progression */
+    .progress-strip {
+      background: var(--navy-dark);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 16px;
+    }
+
+    .progress-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green-ok);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #4ade80;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       CONTENEUR PRINCIPAL & CARTES
+       ========================================================================= */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--slate-100);
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--navy-primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 0.78rem;
+      color: var(--slate-500);
+    }
+
+    .req-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--red-ko);
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* =========================================================================
+       CHAMPS DE FORMULAIRE (EN-TÊTE)
+       ========================================================================= */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .col-span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-700);
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      background: var(--slate-50);
+      border: 2px solid var(--slate-300);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      border-color: var(--navy-primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
+    }
+
+    .uppercase-input {
+      text-transform: uppercase;
+    }
+
+    .other-transp-box {
+      margin-top: 8px;
+      padding: 10px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius-md);
+    }
+
+    .email-section-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: var(--radius-md);
+    }
+
+    .email-section-title {
+      margin: 0 0 10px 0;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--navy-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* =========================================================================
+       GRILLE DES 11 POINTS DE CONTRÔLE
+       ========================================================================= */
+    .btn-all-ok {
+      appearance: none;
+      background: var(--green-bg);
+      color: var(--green-ok);
+      border: 2px solid var(--green-ok);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-all-ok:active {
+      transform: scale(0.97);
+      background: var(--green-ok);
+      color: #ffffff;
+    }
+
+    .checklist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .check-item {
+      border: 2px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 14px;
+      background: #ffffff;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .check-item.is-oui {
+      border-color: var(--green-border);
+      background: #f8fffb;
+    }
+
+    .check-item.is-non {
+      border-color: var(--red-ko);
+      background: var(--red-bg);
+    }
+
+    .check-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 580px) {
+      .check-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .check-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .check-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--slate-200);
+      color: var(--slate-700);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .check-item.is-oui .check-num {
+      background: var(--green-ok);
+      color: #ffffff;
+    }
+
+    .check-item.is-non .check-num {
+      background: var(--red-ko);
+      color: #ffffff;
+    }
+
+    .check-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .check-warn-hint {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--red-ko);
+    }
+
+    .yn-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      min-width: 190px;
+    }
+
+    .btn-yn {
+      appearance: none;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 900;
+      border: 2px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-700);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-yn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-yn.oui.selected {
+      background: var(--green-ok);
+      border-color: var(--green-ok);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(22, 163, 74, 0.3);
+    }
+
+    .btn-yn.non.selected {
+      background: var(--red-ko);
+      border-color: var(--red-ko);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(220, 38, 38, 0.3);
+    }
+
+    /* Panneau conditionnel d'anomalie */
+    .anomaly-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #f87171;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tags-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-btn {
+      appearance: none;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1.5px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-700);
+      cursor: pointer;
+    }
+
+    .tag-btn.active {
+      background: var(--red-ko);
+      border-color: var(--red-ko);
+      color: #ffffff;
+    }
+
+    .obs-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      border: 1.5px solid var(--slate-300);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--slate-900);
+    }
+
+    /* Bloc Photo Obligatoire */
+    .photo-box {
+      background: #ffffff;
+      border: 1.5px solid var(--red-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .photo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .photo-status {
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .photo-status.missing {
+      color: var(--red-ko);
+    }
+
+    .photo-status.ok {
+      color: var(--green-ok);
+    }
+
+    .btn-take-photo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--navy-dark);
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+    }
+
+    .photo-thumb {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid var(--slate-300);
+      aspect-ratio: 4 / 3;
+      background: #000;
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .btn-del-photo {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: var(--red-ko);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.8rem;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* =========================================================================
+       SCHÉMA INTERACTIF DE LA SEMI-REMORQUE
+       ========================================================================= */
+    .schema-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .color-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--slate-100);
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+    }
+
+    .color-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: #ffffff;
+      color: var(--slate-700);
+    }
+
+    .color-btn.active {
+      border-color: var(--navy-dark);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+    }
+
+    .dot-red {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #dc2626;
+      display: inline-block;
+    }
+
+    .dot-orange {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ea580c;
+      display: inline-block;
+    }
+
+    .schema-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      appearance: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-tool.danger {
+      border-color: var(--red-border);
+      background: var(--red-bg);
+      color: var(--red-ko);
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      border: 2px solid var(--slate-300);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    canvas.touch-canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* =========================================================================
+       ATTESTATION & SIGNATURE
+       ========================================================================= */
+    .certify-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      background: var(--slate-50);
+      border: 1.5px solid var(--slate-300);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .certify-box input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      margin-top: 2px;
+      accent-color: var(--navy-primary);
+      flex-shrink: 0;
+    }
+
+    .certify-text {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .sig-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .sig-wrapper {
+      position: relative;
+      width: 100%;
+      height: 165px;
+      border: 2px dashed var(--slate-400);
+      border-radius: 12px;
+      background: var(--slate-50);
+      overflow: hidden;
+    }
+
+    .sig-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--slate-500);
+      font-size: 0.9rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .btn-submit-main {
+      margin-top: 18px;
+      width: 100%;
+      min-height: 58px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--navy-primary) 0%, var(--navy-dark) 100%);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-submit-main:active {
+      transform: scale(0.98);
+    }
+
+    /* =========================================================================
+       ONGLET HISTORIQUE
+       ========================================================================= */
+    .history-card {
+      border: 1.5px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--slate-50);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 580px) {
+      .history-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .hist-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hist-entrepot {
+      background: var(--navy-dark);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .hist-remorque {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--slate-900);
+    }
+
+    .hist-meta {
+      font-size: 0.8rem;
+      color: var(--slate-700);
+      margin: 4px 0;
+    }
+
+    .hist-status {
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .hist-status.ok { color: var(--green-ok); }
+    .hist-status.ko { color: var(--red-ko); }
+
+    .hist-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       BOÎTE D'ALERTE VALIDATION (MODALE PERSONNALISÉE SANS ALERT())
+       ========================================================================= */
+    .alert-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .alert-dialog {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3);
+      border-top: 6px solid var(--red-ko);
+    }
+
+    .alert-dialog.success {
+      border-top-color: var(--green-ok);
+    }
+
+    .alert-title {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--slate-900);
+    }
+
+    .alert-list {
+      margin: 0 0 16px 0;
+      padding-left: 20px;
+      font-size: 0.88rem;
+      color: var(--slate-700);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-alert-close {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 10px;
+      background: var(--navy-dark);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       MODALE DE RAPPORT OFFICIEL A4 & STYLES D'IMPRESSION PDF
+       ========================================================================= */
+    .report-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.85);
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .report-container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .report-toolbar {
+      background: var(--navy-dark);
+      color: #ffffff;
+      padding: 14px 16px;
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .report-filename {
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: #93c5fd;
+      word-break: break-all;
+    }
+
+    .toolbar-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-print {
+      border: none;
+      background: var(--green-ok);
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-mail {
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-dl-html {
+      border: none;
+      background: #0d9488;
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-share {
+      border: none;
+      background: #7c3aed;
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-new-ctrl {
+      border: none;
+      background: #334155;
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-close-rep {
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Feuille A4 imprimable */
+    .a4-sheet {
+      background: #ffffff;
+      color: #000000;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .a4-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .a4-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .a4-entrepot-box {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: inline-block;
+    }
+
+    .a4-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+    }
+
+    @media (min-width: 600px) {
+      .a4-meta-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .a4-meta-label {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .a4-meta-val {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-bottom: 16px;
+    }
+
+    .a4-table th,
+    .a4-table td {
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .a4-table th {
+      background: #e2e8f0;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+    }
+
+    .a4-table tr.row-ko {
+      background: #fef2f2;
+    }
+
+    .status-pill-ok {
+      color: #15803d;
+      font-weight: 900;
+    }
+
+    .status-pill-ko {
+      color: #b91c1c;
+      font-weight: 900;
+    }
+
+    .a4-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .a4-bottom-grid {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .a4-box {
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .a4-box-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #334155;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .a4-photos-section {
+      margin-top: 14px;
+      page-break-inside: avoid;
+    }
+
+    .a4-photos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .a4-photo-card {
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      overflow: hidden;
+      page-break-inside: avoid;
+    }
+
+    .a4-photo-card img {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .a4-photo-caption {
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #f1f5f9;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .report-overlay {
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE PRINCIPAL + NAVIGATION À 2 ONGLETS -->
+  <header class="app-header no-print">
+    <div class="header-top">
+      <div>
+        <h1 class="header-title">Rapport de Contrôle Semi-Remorque</h1>
+        <p class="header-subtitle">Contrôle départ parc — Plateformes logistiques</p>
+      </div>
+      <span class="offline-badge">● 100% Hors-ligne</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Navigation principale">
+      <button type="button" id="tab-btn-new" class="tab-btn active" onclick="switchTab('new')">
+        + Nouveau Contrôle
+      </button>
+      <button type="button" id="tab-btn-history" class="tab-btn" onclick="switchTab('history')">
+        Historique (<span id="history-counter">0</span>)
+      </button>
+    </nav>
+
+    <div id="progress-bar-container" class="progress-strip">
+      <div class="progress-inner">
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <span id="progress-label" class="progress-label">0 / 11 vérifiés</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       VUE 1 : NOUVEAU CONTRÔLE
+       ========================================================================= -->
+  <main id="view-new" class="container no-print">
+
+    <!-- 1. EN-TÊTE — IDENTIFICATION DU DÉPART -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="step-badge">1</span>
+          <div>
+            <h2 class="card-title">Identification du départ</h2>
+            <p class="card-subtitle">Tous les champs sont obligatoires</p>
+          </div>
+        </div>
+        <span class="req-badge">* Obligatoire</span>
+      </div>
+
+      <div class="form-grid">
+        <!-- ENTREPÔT -->
+        <div class="field-group">
+          <label for="field-entrepot" class="field-label">Entrepôt *</label>
+          <select id="field-entrepot" class="field-select" required>
+            <option value="">-- Choisir l'entrepôt --</option>
+            <option value="Vendin1/2">Vendin1/2</option>
+            <option value="Brebieres">Brebieres</option>
+            <option value="Billy">Billy</option>
+            <option value="Aire">Aire</option>
+          </select>
+        </div>
+
+        <!-- DATE ET HEURE -->
+        <div class="field-group">
+          <label for="field-datetime" class="field-label">Date et Heure (Auto) *</label>
+          <input type="text" id="field-datetime" class="field-input" readonly
+            style="background:#e2e8f0; color:#1e293b; cursor:not-allowed;" required>
+        </div>
+
+        <!-- VOYAGE N° -->
+        <div class="field-group">
+          <label for="field-voyage" class="field-label">Voyage N° *</label>
+          <input type="text" id="field-voyage" class="field-input" placeholder="Ex: 21072224" required>
+        </div>
+
+        <!-- TRANSPORTEUR -->
+        <div class="field-group">
+          <label for="field-transporteur" class="field-label">Transporteur *</label>
+          <select id="field-transporteur" class="field-select" onchange="handleTransporteurChange()" required>
+            <option value="">-- Choisir le transporteur --</option>
+            <option value="BTL">BTL</option>
+            <option value="BLONDEL">BLONDEL</option>
+            <option value="BRAY">BRAY</option>
+            <option value="EVSP">EVSP</option>
+            <option value="HEINE">HEINE</option>
+            <option value="JOVENEAUX">JOVENEAUX</option>
+            <option value="MAUFFREY">MAUFFREY</option>
+            <option value="PERRENOT">PERRENOT</option>
+            <option value="OPTIROAD">OPTIROAD</option>
+            <option value="JACOT">JACOT</option>
+            <option value="Autre Transporteur">Autre Transporteur</option>
+          </select>
+
+          <!-- Champ dynamique si "Autre Transporteur" -->
+          <div id="other-transp-container" class="other-transp-box hidden">
+            <label for="field-transporteur-autre" class="field-label" style="color:#92400e;">Nom de l'autre transporteur *</label>
+            <input type="text" id="field-transporteur-autre" class="field-input uppercase-input"
+              placeholder="SAISIR LE NOM DU TRANSPORTEUR"
+              oninput="this.value = this.value.toUpperCase()">
+          </div>
+        </div>
+
+        <!-- REMORQUE N° -->
+        <div class="field-group">
+          <label for="field-remorque" class="field-label">Remorque N° *</label>
+          <input type="text" id="field-remorque" class="field-input uppercase-input"
+            placeholder="Ex: ER-892-MC"
+            oninput="this.value = this.value.toUpperCase()" required>
+        </div>
+
+        <!-- NOM DU CHAUFFEUR -->
+        <div class="field-group">
+          <label for="field-nom" class="field-label">Nom du chauffeur *</label>
+          <input type="text" id="field-nom" class="field-input uppercase-input"
+            placeholder="NOM EN MAJUSCULES"
+            oninput="this.value = this.value.toUpperCase()" required>
+        </div>
+
+        <!-- PRÉNOM DU CHAUFFEUR -->
+        <div class="field-group col-span-2">
+          <label for="field-prenom" class="field-label">Prénom du chauffeur *</label>
+          <input type="text" id="field-prenom" class="field-input" placeholder="Prénom du chauffeur" required>
+        </div>
+      </div>
+
+      <!-- BLOC DESTINATAIRES E-MAIL -->
+      <div class="email-section-box">
+        <div class="email-section-title">✉️ Destinataires E-mail (optionnel, mémorisé automatiquement)</div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="field-email-exploit" class="field-label">E-mail Exploitation (par défaut)</label>
+            <input type="email" id="field-email-exploit" class="field-input"
+              placeholder="exploitation@entreprise.fr"
+              oninput="saveDefaultExploitEmail(this.value)">
+          </div>
+          <div class="field-group">
+            <label for="field-email-cc" class="field-label">E-mail Copie / Transporteur</label>
+            <input type="email" id="field-email-cc" class="field-input"
+              placeholder="transporteur@exemple.fr">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GRILLE DES 11 POINTS DE CONTRÔLE -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="step-badge">2</span>
+          <div>
+            <h2 class="card-title">Grille des 11 points de contrôle</h2>
+            <p class="card-subtitle">Photo obligatoire dès qu'un point est marqué NON</p>
+          </div>
+        </div>
+        <button type="button" class="btn-all-ok" onclick="markAllOui()">
+          ✓ Tout marquer OUI (OK)
+        </button>
+      </div>
+
+      <div id="checklist-root" class="checklist-list"></div>
+    </section>
+
+    <!-- 3. SCHÉMA INTERACTIF DE LA SEMI-REMORQUE -->
+    <section class="card" id="schema-section-card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="step-badge">3</span>
+          <div>
+            <h2 class="card-title">Schéma interactif de la semi-remorque <span id="schema-req-tag" class="req-badge hidden">Obligatoire (défaut carrosserie/feux)</span></h2>
+            <p class="card-subtitle">Entourez au doigt les chocs, griffes ou fissures</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="schema-tools">
+        <div class="color-picker">
+          <button type="button" id="btn-color-red" class="color-btn active" onclick="setDrawColor('#dc2626')">
+            <span class="dot-red"></span> Rouge = Choc / Casse
+          </button>
+          <button type="button" id="btn-color-orange" class="color-btn" onclick="setDrawColor('#ea580c')">
+            <span class="dot-orange"></span> Orange = Griffe / Usure
+          </button>
+        </div>
+
+        <div class="schema-actions">
+          <button type="button" class="btn-tool" onclick="undoLastStroke()">↶ Annuler dernier trait</button>
+          <button type="button" class="btn-tool danger" onclick="clearTrailerCanvas()">✕ Effacer tout</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="trailer-canvas" class="touch-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 4. ATTESTATION & SIGNATURE -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="step-badge">4</span>
+          <div>
+            <h2 class="card-title">Attestation & Signature</h2>
+            <p class="card-subtitle">Validation contradictoire avant départ</p>
+          </div>
+        </div>
+      </div>
+
+      <label class="certify-box">
+        <input type="checkbox" id="field-certify">
+        <span class="certify-text">
+          Je certifie avoir effectué le contrôle avant départ et constaté l'état ci-dessus. *
+        </span>
+      </label>
+
+      <div class="sig-header">
+        <span class="field-label">Signature du chauffeur *</span>
+        <button type="button" class="btn-tool danger" onclick="clearSignaturePad()">Effacer signature</button>
+      </div>
+
+      <div class="sig-wrapper">
+        <canvas id="signature-canvas" class="touch-canvas" style="height:100%;"></canvas>
+        <div id="sig-placeholder" class="sig-placeholder">Signez au doigt dans ce cadre</div>
+      </div>
+
+      <button type="button" class="btn-submit-main" onclick="submitControlForm()">
+        Valider le contrôle
+      </button>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       VUE 2 : HISTORIQUE DES CONTRÔLES ENREGISTRÉS (LOCALSTORAGE)
+       ========================================================================= -->
+  <section id="view-history" class="container hidden no-print">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="step-badge">H</span>
+          <div>
+            <h2 class="card-title">Historique des contrôles</h2>
+            <p class="card-subtitle">Sauvegardés localement sur cet appareil (hors-ligne)</p>
+          </div>
+        </div>
+      </div>
+      <div id="history-root" class="checklist-list"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       MODALE D'ALERTE EXPLICITE (REMPLACE ALERT() / CONFIRM())
+       ========================================================================= -->
+  <div id="alert-modal" class="alert-overlay hidden no-print">
+    <div id="alert-dialog-box" class="alert-dialog">
+      <h3 id="alert-dialog-title" class="alert-title">Éléments obligatoires manquants</h3>
+      <ul id="alert-dialog-list" class="alert-list"></ul>
+      <button type="button" class="btn-alert-close" onclick="closeAlertModal()">Compris, corriger</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODALE DE RAPPORT RÉCAPITULATIF A4 & IMPRESSION PDF
+       ========================================================================= -->
+  <div id="report-modal" class="report-overlay hidden">
+    <div class="report-container">
+      <!-- Barre d'outils (masquée lors de l'impression PDF) -->
+      <div class="report-toolbar no-print">
+        <div>
+          <div style="font-size:0.75rem; font-weight:800; color:#4ade80; text-transform:uppercase;">
+            ✓ Rapport enregistré avec succès
+          </div>
+          <div id="rep-filename-label" class="report-filename"></div>
+          <div style="font-size:0.72rem; color:#cbd5e1; margin-top:2px;">
+            Astuce : téléchargez la fiche .html ou le PDF pour la joindre directement à votre e-mail.
+          </div>
+        </div>
+        <div class="toolbar-btns">
+          <button type="button" class="btn-mail" onclick="sendCurrentReportByEmail()">✉️ Envoyer par e-mail</button>
+          <button type="button" class="btn-print" onclick="triggerPrintPDF()">🖨️ Générer / Imprimer le PDF</button>
+          <button type="button" class="btn-dl-html" onclick="downloadCurrentReportHtml()">📥 Télécharger la fiche complète (.html)</button>
+          <button type="button" id="btn-mobile-share" class="btn-share hidden" onclick="shareCurrentReportMobile()">📤 Partager (Mobile)</button>
+          <button type="button" class="btn-new-ctrl" onclick="startFreshControl()">+ Nouveau contrôle</button>
+          <button type="button" class="btn-close-rep" onclick="closeReportModal()">Fermer</button>
+        </div>
+      </div>
+
+      <!-- Feuille officielle A4 -->
+      <div class="a4-sheet">
+        <div class="a4-header">
+          <div>
+            <h2 class="a4-title">Rapport de Contrôle Semi-Remorque</h2>
+            <div style="font-size:0.8rem; color:#334155; font-weight:600; margin-top:3px;">
+              Constat d'état contradictoire au départ du site
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <span id="a4-entrepot" class="a4-entrepot-box"></span>
+            <div id="a4-datetime" style="font-size:0.78rem; font-weight:800; margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <!-- Cartouche Identification -->
+        <div class="a4-meta-grid">
+          <div>
+            <span class="a4-meta-label">Entrepôt</span>
+            <span id="a4-meta-entrepot" class="a4-meta-val"></span>
+          </div>
+          <div>
+            <span class="a4-meta-label">Transporteur</span>
+            <span id="a4-meta-transporteur" class="a4-meta-val"></span>
+          </div>
+          <div>
+            <span class="a4-meta-label">Remorque N°</span>
+            <span id="a4-meta-remorque" class="a4-meta-val"></span>
+          </div>
+          <div>
+            <span class="a4-meta-label">Voyage N°</span>
+            <span id="a4-meta-voyage" class="a4-meta-val"></span>
+          </div>
+          <div>
+            <span class="a4-meta-label">Chauffeur</span>
+            <span id="a4-meta-chauffeur" class="a4-meta-val"></span>
+          </div>
+          <div>
+            <span class="a4-meta-label">Date / Heure</span>
+            <span id="a4-meta-date" class="a4-meta-val"></span>
+          </div>
+        </div>
+
+        <!-- Tableau des 11 points -->
+        <table class="a4-table">
+          <thead>
+            <tr>
+              <th style="width:38%;">Point de contrôle</th>
+              <th style="width:12%; text-align:center;">Statut</th>
+              <th style="width:50%;">Anomalies & Observations</th>
+            </tr>
+          </thead>
+          <tbody id="a4-table-body"></tbody>
+        </table>
+
+        <!-- Schéma annoté & Signature -->
+        <div class="a4-bottom-grid">
+          <div class="a4-box">
+            <span class="a4-box-title">Schéma de la semi-remorque annoté</span>
+            <img id="a4-schema-img" alt="Schéma semi-remorque" style="width:100%; height:auto; display:block; border:1px solid #e2e8f0;">
+          </div>
+          <div class="a4-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="a4-box-title">Signature du chauffeur</span>
+              <div style="font-size:0.68rem; color:#475569;">
+                Certifié exact au départ du site.
+              </div>
+            </div>
+            <img id="a4-sig-img" alt="Signature" style="width:100%; height:110px; object-fit:contain; border-bottom:1px solid #cbd5e1; margin:8px 0;">
+            <div id="a4-sig-footer" style="font-size:0.68rem; text-align:right; color:#475569; font-weight:700;"></div>
+          </div>
+        </div>
+
+        <!-- Annexe Photos Horodatées -->
+        <div id="a4-photos-wrapper" class="a4-photos-section hidden">
+          <div style="font-size:0.85rem; font-weight:900; text-transform:uppercase; color:#b91c1c; margin-bottom:8px; border-bottom:1px solid #fecaca; padding-bottom:4px;">
+            Annexe — Preuves photographiques horodatées
+          </div>
+          <div id="a4-photos-grid" class="a4-photos-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***************************************************************************
+     * 1. CONFIGURATION DES 11 POINTS DE CONTRÔLE
+     ***************************************************************************/
+    const CONTROL_POINTS = [
+      {
+        id: 1,
+        name: "Pneumatique",
+        tags: ["Usure prononcée", "Coup ou entaille", "Hernie", "Sous-gonflage", "Autre"]
+      },
+      {
+        id: 2,
+        name: "Hayon + Télécommande",
+        tags: ["Pas de télécommande", "Télécommande HS", "Hayon bloqué", "Autre"]
+      },
+      {
+        id: 3,
+        name: "Extincteur dans son coffre",
+        tags: ["Extincteur absent", "Plomb cassé", "Coffre abîmé", "Autre"]
+      },
+      {
+        id: 4,
+        name: "Béquille + Manivelle",
+        tags: ["Manivelle absente", "Béquille tordue ou bloquée", "Autre"]
+      },
+      {
+        id: 5,
+        name: "Documents administratifs",
+        tags: ["Carte grise absente", "Attestation assurance absente", "Autre"]
+      },
+      {
+        id: 6,
+        name: "Face Gauche + Droite",
+        tags: ["Griffes", "Coups", "Bâche craquée", "Autre"]
+      },
+      {
+        id: 7,
+        name: "Cadre avant + Arrière",
+        tags: ["Coups", "Porte abîmée ou décalée", "Fermoirs pliés", "Tampons abîmés", "Autre"]
+      },
+      {
+        id: 8,
+        name: "Support de main de frein",
+        tags: ["Support arraché", "Support tordu", "Autre"]
+      },
+      {
+        id: 9,
+        name: "État des feux (casse)",
+        tags: ["Feu fissuré", "Feu cassé", "Ampoule HS", "Autre"]
+      },
+      {
+        id: 10,
+        name: "Plaque d'immatriculation",
+        tags: ["Plaque pliée", "Plaque illisible ou absente", "Autre"]
+      },
+      {
+        id: 11,
+        name: "Prise de hayon",
+        tags: ["Prise cassée", "Prise arrachée", "Autre"]
+      }
+    ];
+
+    const DEFAULT_EMAIL_STORAGE_KEY = "rapport_controle_semi_default_email_v1";
+    let activeReportRecord = null;
+    let currentCaptureIso = new Date().toISOString();
+
+    // État en mémoire du formulaire courant
+    const formState = {};
+    function resetFormState() {
+      CONTROL_POINTS.forEach(pt => {
+        formState[pt.id] = {
+          status: null, // 'OUI' | 'NON' | null
+          tags: [],
+          observation: "",
+          photos: [] // [{ dataUrl, stamp }]
+        };
+      });
+    }
+    resetFormState();
+
+    /***************************************************************************
+     * 2. INITIALISATION AU DÉMARRAGE
+     ***************************************************************************/
+    window.addEventListener("DOMContentLoaded", () => {
+      setCurrentDateTime();
+      loadDefaultExploitEmail();
+      renderChecklist();
+      setupTrailerCanvas();
+      setupSignatureCanvas();
+      refreshHistoryCounter();
+      if (navigator.share) {
+        document.getElementById("btn-mobile-share").classList.remove("hidden");
+      }
+    });
+
+    function setCurrentDateTime() {
+      const now = new Date();
+      currentCaptureIso = now.toISOString();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("field-datetime").value = `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+    }
+
+    function loadDefaultExploitEmail() {
+      try {
+        const saved = localStorage.getItem(DEFAULT_EMAIL_STORAGE_KEY);
+        if (saved) {
+          document.getElementById("field-email-exploit").value = saved;
+        }
+      } catch (e) {}
+    }
+
+    function saveDefaultExploitEmail(val) {
+      try {
+        localStorage.setItem(DEFAULT_EMAIL_STORAGE_KEY, val.trim());
+      } catch (e) {}
+    }
+
+    function handleTransporteurChange() {
+      const val = document.getElementById("field-transporteur").value;
+      const box = document.getElementById("other-transp-container");
+      const inp = document.getElementById("field-transporteur-autre");
+      if (val === "Autre Transporteur") {
+        box.classList.remove("hidden");
+        inp.focus();
+      } else {
+        box.classList.add("hidden");
+        inp.value = "";
+      }
+    }
+
+    /***************************************************************************
+     * 3. NAVIGATION ENTRE ONGLETS ("NOUVEAU CONTRÔLE" / "HISTORIQUE")
+     ***************************************************************************/
+    function switchTab(tabName) {
+      const viewNew = document.getElementById("view-new");
+      const viewHistory = document.getElementById("view-history");
+      const btnNew = document.getElementById("tab-btn-new");
+      const btnHist = document.getElementById("tab-btn-history");
+      const progBar = document.getElementById("progress-bar-container");
+
+      if (tabName === "new") {
+        viewNew.classList.remove("hidden");
+        viewHistory.classList.add("hidden");
+        btnNew.classList.add("active");
+        btnHist.classList.remove("active");
+        progBar.classList.remove("hidden");
+      } else {
+        viewNew.classList.add("hidden");
+        viewHistory.classList.remove("hidden");
+        btnNew.classList.remove("active");
+        btnHist.classList.add("active");
+        progBar.classList.add("hidden");
+        renderHistoryList();
+      }
+    }
+
+    /***************************************************************************
+     * 4. RENDU & GESTION DES 11 POINTS DE CONTRÔLE
+     ***************************************************************************/
+    function renderChecklist() {
+      const root = document.getElementById("checklist-root");
+      root.innerHTML = "";
+
+      CONTROL_POINTS.forEach(pt => {
+        const st = formState[pt.id];
+        const isOui = st.status === "OUI";
+        const isNon = st.status === "NON";
+
+        const card = document.createElement("div");
+        card.id = `point-card-${pt.id}`;
+        card.className = `check-item ${isOui ? "is-oui" : ""} ${isNon ? "is-non" : ""}`;
+
+        card.innerHTML = `
+          <div class="check-row">
+            <div class="check-info">
+              <span class="check-num">${pt.id}</span>
+              <div>
+                <h3 class="check-title">${pt.name}</h3>
+                ${isNon ? `<span class="check-warn-hint">⚠️ Défaut signalé — Photo obligatoire</span>` : ""}
+              </div>
+            </div>
+
+            <div class="yn-buttons">
+              <button type="button" class="btn-yn oui ${isOui ? "selected" : ""}" onclick="setPointStatus(${pt.id}, 'OUI')">
+                OUI
+              </button>
+              <button type="button" class="btn-yn non ${isNon ? "selected" : ""}" onclick="setPointStatus(${pt.id}, 'NON')">
+                NON
+              </button>
+            </div>
+          </div>
+
+          ${isNon ? `
+            <div class="anomaly-box">
+              <div>
+                <span class="tags-label">Type(s) d'anomalie constatée(s) :</span>
+                <div class="tags-wrap">
+                  ${pt.tags.map(tag => {
+                    const active = st.tags.includes(tag);
+                    return `
+                      <button type="button" class="tag-btn ${active ? "active" : ""}"
+                        onclick="togglePointTag(${pt.id}, '${tag.replace(/'/g, "\\'")}')">
+                        ${active ? "✓ " : "+ "}${tag}
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+
+              <div>
+                <input type="text" class="obs-input"
+                  placeholder="${st.tags.includes("Autre") ? "Observation OBLIGATOIRE car 'Autre' est sélectionné..." : "Observation complémentaire (facultatif)..."}"
+                  value="${escapeHtml(st.observation)}"
+                  oninput="setPointObservation(${pt.id}, this.value)">
+              </div>
+
+              <div class="photo-box">
+                <div class="photo-bar">
+                  <span class="photo-status ${st.photos.length > 0 ? "ok" : "missing"}">
+                    ${st.photos.length > 0
+                      ? `✓ ${st.photos.length} photo(s) horodatée(s) jointe(s)`
+                      : `⚠️ Photo obligatoire manquante (0/1)`}
+                  </span>
+
+                  <label class="btn-take-photo">
+                    <span>📷 Prendre / Ajouter photo</span>
+                    <input type="file" accept="image/*" capture="environment" multiple style="display:none;"
+                      onchange="handlePointPhotoUpload(${pt.id}, '${pt.name.replace(/'/g, "\\'")}', event)">
+                  </label>
+                </div>
+
+                ${st.photos.length > 0 ? `
+                  <div class="photo-grid">
+                    ${st.photos.map((p, idx) => `
+                      <div class="photo-thumb">
+                        <img src="${p.dataUrl}" alt="Preuve ${idx + 1}">
+                        <button type="button" class="btn-del-photo" onclick="deletePointPhoto(${pt.id}, ${idx})" title="Supprimer">✕</button>
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          ` : ""}
+        `;
+
+        root.appendChild(card);
+      });
+
+      updateProgressBar();
+      updateSchemaRequiredIndicator();
+    }
+
+    function isSchemaRequiredByDefects() {
+      return [6, 7, 9].some(id => formState[id] && formState[id].status === "NON");
+    }
+
+    function updateSchemaRequiredIndicator() {
+      const badge = document.getElementById("schema-req-tag");
+      if (!badge) return;
+      if (isSchemaRequiredByDefects()) {
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function setPointStatus(id, status) {
+      formState[id].status = status;
+      renderChecklist();
+    }
+
+    function togglePointTag(id, tag) {
+      const list = formState[id].tags;
+      const idx = list.indexOf(tag);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        list.push(tag);
+      }
+      renderChecklist();
+    }
+
+    function setPointObservation(id, val) {
+      formState[id].observation = val;
+    }
+
+    function markAllOui() {
+      CONTROL_POINTS.forEach(pt => {
+        if (formState[pt.id].status === null) {
+          formState[pt.id].status = "OUI";
+        }
+      });
+      renderChecklist();
+    }
+
+    // Traitement photo : redimensionnement max 900px + incrustation bandeau horodatage complet
+    function handlePointPhotoUpload(pointId, pointName, event) {
+      const files = Array.from(event.target.files);
+      if (!files.length) return;
+
+      const entrepot = document.getElementById("field-entrepot").value || "ENTREPOT NON DEFINI";
+      const remorque = (document.getElementById("field-remorque").value || "REMORQUE").toUpperCase();
+      const voyage = document.getElementById("field-voyage").value || "SANS N°";
+      const dtFormatted = document.getElementById("field-datetime").value ||
+        new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+
+      const stampText = `${entrepot} | ${remorque} | VOYAGE ${voyage} | ${dtFormatted} | ${pointName.toUpperCase()}`;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const MAX_SIZE = 900;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > MAX_SIZE || height > MAX_SIZE) {
+              if (width > height) {
+                height = Math.round((height * MAX_SIZE) / width);
+                width = MAX_SIZE;
+              } else {
+                width = Math.round((width * MAX_SIZE) / height);
+                height = MAX_SIZE;
+              }
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Bandeau noir semi-transparent en bas de la photo
+            const bannerHeight = Math.max(30, Math.round(height * 0.055));
+            ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+            ctx.fillRect(0, height - bannerHeight, width, bannerHeight);
+
+            // Texte blanc horodaté ajusté automatiquement à la largeur
+            let fontSize = Math.max(11, Math.round(bannerHeight * 0.46));
+            ctx.font = `bold ${fontSize}px sans-serif`;
+            while (ctx.measureText(stampText).width > width - 16 && fontSize > 8) {
+              fontSize--;
+              ctx.font = `bold ${fontSize}px sans-serif`;
+            }
+
+            ctx.fillStyle = "#ffffff";
+            ctx.textBaseline = "middle";
+            ctx.fillText(stampText, 8, height - bannerHeight / 2);
+
+            const compressedUrl = canvas.toDataURL("image/jpeg", 0.76);
+            formState[pointId].photos.push({
+              dataUrl: compressedUrl,
+              stamp: stampText
+            });
+            renderChecklist();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function deletePointPhoto(pointId, index) {
+      formState[pointId].photos.splice(index, 1);
+      renderChecklist();
+    }
+
+    function updateProgressBar() {
+      const done = CONTROL_POINTS.filter(pt => formState[pt.id].status !== null).length;
+      const pct = Math.round((done / CONTROL_POINTS.length) * 100);
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+      document.getElementById("progress-label").textContent = `${done} / 11 vérifiés`;
+    }
+
+    /***************************************************************************
+     * 5. SCHÉMA VECTORIEL TECHNIQUE HAUTE NETTETÉ + DESSIN TACTILE
+     ***************************************************************************/
+    let trailerCanvas, trailerCtx;
+    let strokes = [];
+    let activeStroke = null;
+    let currentDrawColor = "#dc2626";
+
+    function setupTrailerCanvas() {
+      trailerCanvas = document.getElementById("trailer-canvas");
+      trailerCtx = trailerCanvas.getContext("2d");
+      trailerCanvas.width = 860;
+      trailerCanvas.height = 480;
+      renderTrailerCanvas();
+
+      // Événements souris
+      trailerCanvas.addEventListener("mousedown", e => beginStroke(e.clientX, e.clientY));
+      trailerCanvas.addEventListener("mousemove", e => extendStroke(e.clientX, e.clientY));
+      window.addEventListener("mouseup", finishStroke);
+
+      // Événements tactiles
+      trailerCanvas.addEventListener("touchstart", e => {
+        e.preventDefault();
+        beginStroke(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      trailerCanvas.addEventListener("touchmove", e => {
+        e.preventDefault();
+        extendStroke(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      trailerCanvas.addEventListener("touchend", finishStroke);
+    }
+
+    function getRelativeCoords(canvas, clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function beginStroke(cx, cy) {
+      const pt = getRelativeCoords(trailerCanvas, cx, cy);
+      activeStroke = { color: currentDrawColor, points: [pt] };
+      strokes.push(activeStroke);
+      renderTrailerCanvas();
+    }
+
+    function extendStroke(cx, cy) {
+      if (!activeStroke) return;
+      const pt = getRelativeCoords(trailerCanvas, cx, cy);
+      activeStroke.points.push(pt);
+      renderTrailerCanvas();
+    }
+
+    function finishStroke() {
+      activeStroke = null;
+    }
+
+    function setDrawColor(hex) {
+      currentDrawColor = hex;
+      document.getElementById("btn-color-red").classList.toggle("active", hex === "#dc2626");
+      document.getElementById("btn-color-orange").classList.toggle("active", hex === "#ea580c");
+    }
+
+    function undoLastStroke() {
+      strokes.pop();
+      renderTrailerCanvas();
+    }
+
+    function clearTrailerCanvas() {
+      strokes = [];
+      renderTrailerCanvas();
+    }
+
+    function renderTrailerCanvas() {
+      const w = trailerCanvas.width;
+      const h = trailerCanvas.height;
+      const ctx = trailerCtx;
+
+      // Fond blanc pur
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      // Ligne de séparation horizontale centrale
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(20, h / 2);
+      ctx.lineTo(w - 20, h / 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // =========================================================================
+      // VUE HAUT : PROFIL CÔTÉ DROIT + FACE AVANT (GROUPE FROID, BÉQUILLES, 3 ESSIEUX, COFFRES)
+      // =========================================================================
+      ctx.fillStyle = "#1e3a8a";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("VUE PROFIL CÔTÉ DROIT (ARRIÈRE ← → AVANT)", 35, 24);
+      ctx.fillText("FACE AVANT (TABLIER & GROUPE FROID)", 625, 24);
+
+      // Caisse latérale droite
+      ctx.strokeStyle = "#0f172a";
+      ctx.fillStyle = "#f8fafc";
+      ctx.lineWidth = 2.4;
+      ctx.fillRect(35, 36, 540, 128);
+      ctx.strokeRect(35, 36, 540, 128);
+
+      // Montants / panneaux latéraux
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.2;
+      for (let x = 125; x < 575; x += 90) {
+        ctx.beginPath();
+        ctx.moveTo(x, 36);
+        ctx.lineTo(x, 164);
+        ctx.stroke();
+      }
+
+      // Groupe froid en porte-à-faux avant droit
+      ctx.strokeStyle = "#0f172a";
+      ctx.fillStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.fillRect(575, 44, 24, 72);
+      ctx.strokeRect(575, 44, 24, 72);
+
+      // Longerons châssis droit
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(35, 170);
+      ctx.lineTo(575, 170);
+      ctx.stroke();
+
+      // Coffre extincteur + coffre à palettes sous châssis
+      ctx.fillStyle = "#f1f5f9";
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(245, 170, 58, 26);
+      ctx.strokeRect(245, 170, 58, 26);
+      ctx.fillRect(312, 170, 105, 26);
+      ctx.strokeRect(312, 170, 105, 26);
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 9px sans-serif";
+      ctx.fillText("EXT.", 263, 186);
+      ctx.fillText("COFFRE PALETTES", 322, 186);
+
+      // 3 Essieux arrière (gauche de la vue droite)
+      [95, 148, 201].forEach(cx => drawWheelTechnical(ctx, cx, 192, 22));
+
+      // Béquille + Manivelle (avant droit)
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(465, 170, 18, 42);
+      ctx.beginPath();
+      ctx.moveTo(456, 212);
+      ctx.lineTo(492, 212);
+      ctx.stroke();
+      // Manivelle repliée
+      ctx.beginPath();
+      ctx.moveTo(483, 185);
+      ctx.lineTo(498, 185);
+      ctx.lineTo(498, 198);
+      ctx.stroke();
+
+      // FACE AVANT (TABLIER) à droite
+      ctx.fillStyle = "#f8fafc";
+      ctx.lineWidth = 2.4;
+      ctx.fillRect(635, 36, 185, 128);
+      ctx.strokeRect(635, 36, 185, 128);
+      // Groupe froid central sur tablier avant
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(682, 46, 90, 54);
+      ctx.strokeRect(682, 46, 90, 54);
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 10px sans-serif";
+      ctx.fillText("GROUPE FROID", 690, 76);
+      // Boîtier prises air / électrique / main de frein
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(692, 122, 70, 28);
+      ctx.strokeRect(692, 122, 70, 28);
+      ctx.font = "bold 9px sans-serif";
+      ctx.fillText("PRISES / FREIN", 695, 140);
+
+      // =========================================================================
+      // VUE BAS : PROFIL CÔTÉ GAUCHE + PORTES ARRIÈRE BATTANTES, CRÉMONES & FEUX
+      // =========================================================================
+      ctx.fillStyle = "#1e3a8a";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("VUE PROFIL CÔTÉ GAUCHE (AVANT ← → ARRIÈRE)", 35, 264);
+      ctx.fillText("CADRE & PORTES ARRIÈRE + FEUX", 625, 264);
+
+      // Groupe froid en porte-à-faux avant gauche
+      ctx.strokeStyle = "#0f172a";
+      ctx.fillStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.fillRect(11, 284, 24, 72);
+      ctx.strokeRect(11, 284, 24, 72);
+
+      // Caisse latérale gauche
+      ctx.fillStyle = "#f8fafc";
+      ctx.lineWidth = 2.4;
+      ctx.fillRect(35, 276, 540, 128);
+      ctx.strokeRect(35, 276, 540, 128);
+
+      // Montants / panneaux latéraux
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.2;
+      for (let x = 125; x < 575; x += 90) {
+        ctx.beginPath();
+        ctx.moveTo(x, 276);
+        ctx.lineTo(x, 404);
+        ctx.stroke();
+      }
+
+      // Châssis gauche
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(35, 410);
+      ctx.lineTo(575, 410);
+      ctx.stroke();
+
+      // Béquille côté gauche
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(128, 410, 18, 42);
+      ctx.beginPath();
+      ctx.moveTo(119, 452);
+      ctx.lineTo(155, 452);
+      ctx.stroke();
+
+      // Coffre latéral gauche
+      ctx.fillStyle = "#f1f5f9";
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(220, 410, 95, 26);
+      ctx.strokeRect(220, 410, 95, 26);
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 9px sans-serif";
+      ctx.fillText("COFFRE", 248, 426);
+
+      // 3 Essieux arrière (droite de la vue gauche)
+      [410, 463, 516].forEach(cx => drawWheelTechnical(ctx, cx, 432, 22));
+
+      // PORTES ARRIÈRE BATTANTES + CRÉMONES + FEUX
+      ctx.fillStyle = "#f8fafc";
+      ctx.lineWidth = 2.4;
+      ctx.fillRect(635, 276, 185, 128);
+      ctx.strokeRect(635, 276, 185, 128);
+
+      // Joint central des 2 portes
+      ctx.beginPath();
+      ctx.moveTo(727.5, 276);
+      ctx.lineTo(727.5, 404);
+      ctx.stroke();
+
+      // 4 Barres de crémones verticales + poignées
+      ctx.lineWidth = 1.8;
+      [672, 706, 749, 783].forEach(fx => {
+        ctx.beginPath();
+        ctx.moveTo(fx, 276);
+        ctx.lineTo(fx, 404);
+        ctx.stroke();
+        // Poignée fermoir
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(fx - 4, 355, 8, 16);
+      });
+
+      // Charnières de portes
+      [296, 340, 384].forEach(hy => {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(630, hy - 3, 12, 6);
+        ctx.fillRect(813, hy - 3, 12, 6);
+      });
+
+      // Traverse arrière, tampons, plaque et feux
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(635, 410, 185, 18);
+      // Tampons caoutchouc
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(637, 404, 14, 12);
+      ctx.fillRect(804, 404, 14, 12);
+      // Blocs feux arrière gauche et droit
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(654, 413, 28, 11);
+      ctx.fillRect(773, 413, 28, 11);
+      // Plaque d'immatriculation centrale
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeRect(702, 413, 51, 11);
+
+      // Redessiner les annotations utilisateur par-dessus le plan
+      strokes.forEach(s => {
+        if (!s.points.length) return;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length; i++) {
+          ctx.lineTo(s.points[i].x, s.points[i].y);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function drawWheelTechnical(ctx, cx, cy, r) {
+      ctx.strokeStyle = "#0f172a";
+      ctx.fillStyle = "#1e293b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    /***************************************************************************
+     * 6. PAVÉ DE SIGNATURE TACTILE (<CANVAS>)
+     ***************************************************************************/
+    let sigCanvas, sigCtx;
+    let isSigning = false;
+    let signaturePresent = false;
+
+    function setupSignatureCanvas() {
+      sigCanvas = document.getElementById("signature-canvas");
+      sigCtx = sigCanvas.getContext("2d");
+      sigCanvas.width = 640;
+      sigCanvas.height = 200;
+      sigCtx.strokeStyle = "#0f172a";
+      sigCtx.lineWidth = 3.5;
+      sigCtx.lineCap = "round";
+      sigCtx.lineJoin = "round";
+
+      sigCanvas.addEventListener("mousedown", e => startSignature(e.clientX, e.clientY));
+      sigCanvas.addEventListener("mousemove", e => moveSignature(e.clientX, e.clientY));
+      window.addEventListener("mouseup", endSignature);
+
+      sigCanvas.addEventListener("touchstart", e => {
+        e.preventDefault();
+        startSignature(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      sigCanvas.addEventListener("touchmove", e => {
+        e.preventDefault();
+        moveSignature(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      sigCanvas.addEventListener("touchend", endSignature);
+    }
+
+    function startSignature(cx, cy) {
+      isSigning = true;
+      signaturePresent = true;
+      document.getElementById("sig-placeholder").classList.add("hidden");
+      const pt = getRelativeCoords(sigCanvas, cx, cy);
+      sigCtx.beginPath();
+      sigCtx.moveTo(pt.x, pt.y);
+    }
+
+    function moveSignature(cx, cy) {
+      if (!isSigning) return;
+      const pt = getRelativeCoords(sigCanvas, cx, cy);
+      sigCtx.lineTo(pt.x, pt.y);
+      sigCtx.stroke();
+    }
+
+    function endSignature() {
+      isSigning = false;
+    }
+
+    function clearSignaturePad() {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      signaturePresent = false;
+      document.getElementById("sig-placeholder").classList.remove("hidden");
+    }
+
+    /***************************************************************************
+     * 7. VALIDATION EXPLICITE, GÉNÉRATION RAPPORT PDF & SAUVEGARDE HISTORIQUE
+     ***************************************************************************/
+    function submitControlForm() {
+      const missing = [];
+
+      const entrepot = document.getElementById("field-entrepot").value;
+      const datetime = document.getElementById("field-datetime").value;
+      const voyage = document.getElementById("field-voyage").value.trim();
+      const transpChoice = document.getElementById("field-transporteur").value;
+      const transpOther = document.getElementById("field-transporteur-autre").value.trim().toUpperCase();
+      const transporteur = transpChoice === "Autre Transporteur" ? transpOther : transpChoice;
+      const remorque = document.getElementById("field-remorque").value.trim().toUpperCase();
+      const nom = document.getElementById("field-nom").value.trim().toUpperCase();
+      const prenom = document.getElementById("field-prenom").value.trim();
+      const emailExploit = document.getElementById("field-email-exploit").value.trim();
+      const emailCc = document.getElementById("field-email-cc").value.trim();
+      const certified = document.getElementById("field-certify").checked;
+
+      if (!entrepot) missing.push("Entrepôt (sélectionnez Vendin1/2, Brebieres, Billy ou Aire)");
+      if (!datetime) missing.push("Date et Heure du contrôle");
+      if (!voyage) missing.push("Voyage N°");
+      if (!transpChoice) {
+        missing.push("Transporteur");
+      } else if (transpChoice === "Autre Transporteur" && !transpOther) {
+        missing.push("Nom de l'autre transporteur");
+      }
+      if (!remorque) missing.push("Remorque N°");
+      if (!nom) missing.push("Nom du chauffeur");
+      if (!prenom) missing.push("Prénom du chauffeur");
+
+      // Vérification des 11 points et des photos obligatoires
+      CONTROL_POINTS.forEach(pt => {
+        const st = formState[pt.id];
+        if (!st.status) {
+          missing.push(`Point n°${pt.id} (${pt.name}) : cochez OUI ou NON`);
+        } else if (st.status === "NON") {
+          if (st.tags.includes("Autre") && !st.observation.trim()) {
+            missing.push(`Point n°${pt.id} (${pt.name}) : observation obligatoire car 'Autre' est coché`);
+          }
+          if (st.photos.length === 0) {
+            missing.push(`Point n°${pt.id} (${pt.name}) : photo obligatoire manquante`);
+          }
+        }
+      });
+
+      if (isSchemaRequiredByDefects() && strokes.length === 0) {
+        missing.push("Schéma de la semi-remorque : entourez l'emplacement du défaut (points 6, 7 ou 9)");
+      }
+
+      if (!certified) {
+        missing.push("Case de certification du contrôle avant départ");
+      }
+      if (!signaturePresent) {
+        missing.push("Signature du chauffeur");
+      }
+
+      if (missing.length > 0) {
+        showCustomAlert("Validation impossible — Éléments manquants :", missing, false);
+        return;
+      }
+
+      // Construction du nom de fichier PDF : AAAA-MM-JJ_ENTREPOT_REMORQUE_VOYAGE
+      const dtObj = new Date(currentCaptureIso);
+      const yyyy = dtObj.getFullYear();
+      const mm = String(dtObj.getMonth() + 1).padStart(2, "0");
+      const dd = String(dtObj.getDate()).padStart(2, "0");
+      const cleanEntrepot = entrepot.replace(/[^a-zA-Z0-9]/g, "");
+      const cleanRemorque = remorque.replace(/[^A-Z0-9]/g, "");
+      const cleanVoyage = voyage.replace(/[^a-zA-Z0-9]/g, "");
+      const pdfTitle = `${yyyy}-${mm}-${dd}_${cleanEntrepot}_${cleanRemorque}_${cleanVoyage}`;
+
+      const reportRecord = {
+        id: Date.now(),
+        pdfTitle,
+        entrepot,
+        datetimeFormatted: datetime,
+        voyage,
+        transporteur,
+        remorque,
+        chauffeur: `${nom} ${prenom}`,
+        emailExploit,
+        emailCc,
+        points: CONTROL_POINTS.map(pt => ({
+          id: pt.id,
+          name: pt.name,
+          status: formState[pt.id].status,
+          tags: [...formState[pt.id].tags],
+          observation: formState[pt.id].observation,
+          photos: [...formState[pt.id].photos]
+        })),
+        schemaImage: trailerCanvas.toDataURL("image/png"),
+        signatureImage: sigCanvas.toDataURL("image/png")
+      };
+
+      saveToLocalHistory(reportRecord);
+      openReportViewer(reportRecord, false);
+    }
+
+    function openReportViewer(report, autoTriggerPrint = false) {
+      activeReportRecord = report;
+      document.title = report.pdfTitle;
+      document.getElementById("rep-filename-label").textContent = `Fichier : ${report.pdfTitle}.pdf`;
+
+      document.getElementById("a4-entrepot").textContent = report.entrepot;
+      document.getElementById("a4-datetime").textContent = `LE : ${report.datetimeFormatted}`;
+
+      document.getElementById("a4-meta-entrepot").textContent = report.entrepot;
+      document.getElementById("a4-meta-transporteur").textContent = report.transporteur;
+      document.getElementById("a4-meta-remorque").textContent = report.remorque;
+      document.getElementById("a4-meta-voyage").textContent = report.voyage;
+      document.getElementById("a4-meta-chauffeur").textContent = report.chauffeur;
+      document.getElementById("a4-meta-date").textContent = report.datetimeFormatted;
+
+      // Tableau des 11 points
+      const tbody = document.getElementById("a4-table-body");
+      tbody.innerHTML = "";
+      const annexedPhotos = [];
+
+      report.points.forEach(pt => {
+        const isNon = pt.status === "NON";
+        const obsParts = [];
+        if (pt.tags && pt.tags.length > 0) obsParts.push(pt.tags.join(", "));
+        if (pt.observation) obsParts.push(pt.observation);
+
+        if (pt.photos && pt.photos.length > 0) {
+          pt.photos.forEach(ph => {
+            annexedPhotos.push({
+              title: `${pt.id}. ${pt.name}`,
+              dataUrl: ph.dataUrl,
+              stamp: ph.stamp
+            });
+          });
+        }
+
+        const tr = document.createElement("tr");
+        if (isNon) tr.className = "row-ko";
+        tr.innerHTML = `
+          <td style="font-weight:700;">${pt.id}. ${escapeHtml(pt.name)}</td>
+          <td style="text-align:center;" class="${isNon ? "status-pill-ko" : "status-pill-ok"}">${pt.status}</td>
+          <td style="${isNon ? "font-weight:700; color:#991b1b;" : "color:#475569;"}">
+            ${obsParts.length > 0 ? escapeHtml(obsParts.join(" — ")) : (isNon ? "Anomalie relevée" : "RAS")}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("a4-schema-img").src = report.schemaImage;
+      document.getElementById("a4-sig-img").src = report.signatureImage;
+      document.getElementById("a4-sig-footer").textContent = `${report.chauffeur} — ${report.datetimeFormatted}`;
+
+      // Annexe photos
+      const photosWrap = document.getElementById("a4-photos-wrapper");
+      const photosGrid = document.getElementById("a4-photos-grid");
+      photosGrid.innerHTML = "";
+
+      if (annexedPhotos.length > 0) {
+        photosWrap.classList.remove("hidden");
+        annexedPhotos.forEach(ph => {
+          const card = document.createElement("div");
+          card.className = "a4-photo-card";
+          card.innerHTML = `
+            <img src="${ph.dataUrl}" alt="${escapeHtml(ph.title)}">
+            <div class="a4-photo-caption">${escapeHtml(ph.stamp || ph.title)}</div>
+          `;
+          photosGrid.appendChild(card);
+        });
+      } else {
+        photosWrap.classList.add("hidden");
+      }
+
+      document.getElementById("report-modal").classList.remove("hidden");
+
+      if (autoTriggerPrint) {
+        setTimeout(() => {
+          window.print();
+        }, 400);
+      }
+    }
+
+    function triggerPrintPDF() {
+      window.print();
+    }
+
+    function sendReportByEmail(report) {
+      if (!report) return;
+      const to = encodeURIComponent(report.emailExploit || "");
+      const ccParam = report.emailCc ? `&cc=${encodeURIComponent(report.emailCc)}` : "";
+      const subjectText = `[CONTRÔLE SEMI] ${report.entrepot} - ${report.remorque} - Voyage N°${report.voyage}`;
+      const subject = encodeURIComponent(subjectText);
+
+      const defects = report.points.filter(p => p.status === "NON");
+      const statusSummary = defects.length === 0
+        ? "CONFORME (11/11 points OK — Aucun défaut constaté)"
+        : `NON CONFORME — ${defects.length} DÉFAUT(S) CONSTATÉ(S)`;
+
+      const lines = [
+        "RAPPORT DE CONTRÔLE SEMI-REMORQUE AU DÉPART",
+        "==========================================",
+        `Entrepôt : ${report.entrepot}`,
+        `Date / Heure : ${report.datetimeFormatted}`,
+        `Voyage N° : ${report.voyage}`,
+        `Transporteur : ${report.transporteur}`,
+        `Remorque N° : ${report.remorque}`,
+        `Chauffeur : ${report.chauffeur}`,
+        "",
+        `BILAN GLOBAL : ${statusSummary}`,
+        ""
+      ];
+
+      if (defects.length > 0) {
+        lines.push("DÉTAIL DES ANOMALIES CONSTATÉES :");
+        defects.forEach(d => {
+          const details = [];
+          if (d.tags && d.tags.length > 0) details.push(d.tags.join(", "));
+          if (d.observation) details.push(d.observation);
+          const photoInfo = d.photos && d.photos.length > 0 ? ` [${d.photos.length} photo(s) horodatée(s)]` : "";
+          lines.push(`- Point ${d.id} (${d.name}) : ${details.join(" — ") || "Défaut signalé"}${photoInfo}`);
+        });
+        lines.push("");
+      }
+
+      lines.push("DÉTAIL DES 11 POINTS DE CONTRÔLE :");
+      report.points.forEach(p => {
+        const obs = [];
+        if (p.tags && p.tags.length > 0) obs.push(p.tags.join(", "));
+        if (p.observation) obs.push(p.observation);
+        lines.push(`${p.id}. ${p.name} : ${p.status}${obs.length ? " (" + obs.join(" - ") + ")" : ""}`);
+      });
+
+      lines.push("");
+      lines.push(`Référence fichier : ${report.pdfTitle}.pdf / ${report.pdfTitle}.html`);
+      lines.push("(Pensez à joindre le fichier PDF ou la fiche .html téléchargée contenant les photos et le schéma).");
+
+      const body = encodeURIComponent(lines.join("\r\n"));
+      window.location.href = `mailto:${to}?subject=${subject}${ccParam}&body=${body}`;
+    }
+
+    function sendCurrentReportByEmail() {
+      sendReportByEmail(activeReportRecord);
+    }
+
+    function buildStandaloneReportHtml(report) {
+      const annexedPhotos = [];
+      const rowsHtml = report.points.map(pt => {
+        const isNon = pt.status === "NON";
+        const obsParts = [];
+        if (pt.tags && pt.tags.length > 0) obsParts.push(pt.tags.join(", "));
+        if (pt.observation) obsParts.push(pt.observation);
+        if (pt.photos && pt.photos.length > 0) {
+          pt.photos.forEach(ph => {
+            annexedPhotos.push({
+              title: `${pt.id}. ${pt.name}`,
+              dataUrl: ph.dataUrl,
+              stamp: ph.stamp
+            });
+          });
+        }
+        return `
+          <tr style="${isNon ? "background:#fef2f2;" : ""}">
+            <td style="border:1px solid #94a3b8; padding:6px 8px; font-weight:700;">${pt.id}. ${escapeHtml(pt.name)}</td>
+            <td style="border:1px solid #94a3b8; padding:6px 8px; text-align:center; font-weight:900; color:${isNon ? "#b91c1c" : "#15803d"};">${pt.status}</td>
+            <td style="border:1px solid #94a3b8; padding:6px 8px; ${isNon ? "font-weight:700; color:#991b1b;" : "color:#475569;"}">
+              ${obsParts.length > 0 ? escapeHtml(obsParts.join(" — ")) : (isNon ? "Anomalie relevée" : "RAS")}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const photosHtml = annexedPhotos.length > 0 ? `
+        <div style="margin-top:16px;">
+          <div style="font-size:13px; font-weight:900; text-transform:uppercase; color:#b91c1c; border-bottom:1px solid #fecaca; padding-bottom:4px; margin-bottom:10px;">
+            Annexe — Preuves photographiques horodatées
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;">
+            ${annexedPhotos.map(ph => `
+              <div style="border:1px solid #94a3b8; border-radius:8px; overflow:hidden;">
+                <img src="${ph.dataUrl}" style="width:100%; height:200px; object-fit:cover; display:block;" alt="">
+                <div style="padding:6px 8px; font-size:11px; font-weight:800; background:#f1f5f9;">${escapeHtml(ph.stamp || ph.title)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(report.pdfTitle)}</title>
+</head>
+<body style="font-family:Arial,Helvetica,sans-serif; color:#0f172a; max-width:820px; margin:16px auto; padding:16px; border:1px solid #cbd5e1; border-radius:10px;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
+    <div>
+      <h1 style="margin:0; font-size:20px; text-transform:uppercase;">Rapport de Contrôle Semi-Remorque</h1>
+      <div style="font-size:12px; color:#334155;">Constat d'état contradictoire au départ du site</div>
+    </div>
+    <div style="text-align:right;">
+      <span style="background:#0f172a; color:#fff; padding:4px 10px; border-radius:6px; font-weight:900; font-size:14px;">${escapeHtml(report.entrepot)}</span>
+      <div style="font-size:12px; font-weight:800; margin-top:4px;">LE : ${escapeHtml(report.datetimeFormatted)}</div>
+    </div>
+  </div>
+  <table style="width:100%; border-collapse:collapse; margin-bottom:14px; background:#f8fafc; font-size:13px;">
+    <tr>
+      <td style="border:1px solid #cbd5e1; padding:8px;"><strong>Entrepôt :</strong> ${escapeHtml(report.entrepot)}</td>
+      <td style="border:1px solid #cbd5e1; padding:8px;"><strong>Transporteur :</strong> ${escapeHtml(report.transporteur)}</td>
+      <td style="border:1px solid #cbd5e1; padding:8px;"><strong>Remorque N° :</strong> ${escapeHtml(report.remorque)}</td>
+    </tr>
+    <tr>
+      <td style="border:1px solid #cbd5e1; padding:8px;"><strong>Voyage N° :</strong> ${escapeHtml(report.voyage)}</td>
+      <td style="border:1px solid #cbd5e1; padding:8px;"><strong>Chauffeur :</strong> ${escapeHtml(report.chauffeur)}</td>
+      <td style="border:1px solid #cbd5e1; padding:8px;"><strong>Date / Heure :</strong> ${escapeHtml(report.datetimeFormatted)}</td>
+    </tr>
+  </table>
+  <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:14px;">
+    <thead>
+      <tr style="background:#e2e8f0;">
+        <th style="border:1px solid #94a3b8; padding:6px 8px; text-align:left; width:38%;">Point de contrôle</th>
+        <th style="border:1px solid #94a3b8; padding:6px 8px; text-align:center; width:12%;">Statut</th>
+        <th style="border:1px solid #94a3b8; padding:6px 8px; text-align:left; width:50%;">Anomalies & Observations</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div style="display:grid; grid-template-columns:2fr 1fr; gap:12px;">
+    <div style="border:1px solid #94a3b8; border-radius:8px; padding:8px;">
+      <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#334155; margin-bottom:6px;">Schéma de la semi-remorque annoté</div>
+      <img src="${report.schemaImage}" style="width:100%; height:auto; display:block;" alt="Schéma">
+    </div>
+    <div style="border:1px solid #94a3b8; border-radius:8px; padding:8px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#334155;">Signature du chauffeur</div>
+      <img src="${report.signatureImage}" style="width:100%; height:110px; object-fit:contain; border-bottom:1px solid #cbd5e1;" alt="Signature">
+      <div style="font-size:11px; text-align:right; color:#475569; font-weight:700;">${escapeHtml(report.chauffeur)} — ${escapeHtml(report.datetimeFormatted)}</div>
+    </div>
+  </div>
+  ${photosHtml}
+</body>
+</html>`;
+    }
+
+    function downloadReportHtml(report) {
+      if (!report) return;
+      const htmlContent = buildStandaloneReportHtml(report);
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${report.pdfTitle}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadCurrentReportHtml() {
+      downloadReportHtml(activeReportRecord);
+    }
+
+    async function shareCurrentReportMobile() {
+      if (!activeReportRecord || !navigator.share) return;
+      const report = activeReportRecord;
+      const defects = report.points.filter(p => p.status === "NON");
+      const summaryText = `Contrôle Semi ${report.entrepot} | Remorque ${report.remorque} | Voyage #${report.voyage} | Chauffeur ${report.chauffeur} : ${defects.length === 0 ? "CONFORME" : defects.length + " défaut(s)"}`;
+
+      try {
+        const htmlContent = buildStandaloneReportHtml(report);
+        const file = new File([htmlContent], `${report.pdfTitle}.html`, { type: "text/html" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: `[CONTRÔLE SEMI] ${report.entrepot} - ${report.remorque}`,
+            text: summaryText,
+            files: [file]
+          });
+          return;
+        }
+        await navigator.share({
+          title: `[CONTRÔLE SEMI] ${report.entrepot} - ${report.remorque}`,
+          text: summaryText
+        });
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          sendReportByEmail(report);
+        }
+      }
+    }
+
+    function closeReportModal() {
+      document.getElementById("report-modal").classList.add("hidden");
+      document.title = "Rapport de Contrôle Semi-Remorque";
+    }
+
+    function startFreshControl() {
+      closeReportModal();
+      document.getElementById("field-entrepot").value = "";
+      document.getElementById("field-voyage").value = "";
+      document.getElementById("field-transporteur").value = "";
+      handleTransporteurChange();
+      document.getElementById("field-remorque").value = "";
+      document.getElementById("field-nom").value = "";
+      document.getElementById("field-prenom").value = "";
+      document.getElementById("field-email-cc").value = "";
+      document.getElementById("field-certify").checked = false;
+
+      setCurrentDateTime();
+      resetFormState();
+      renderChecklist();
+      clearTrailerCanvas();
+      clearSignaturePad();
+      switchTab("new");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /***************************************************************************
+     * 8. GESTION DE L'HISTORIQUE LOCAL (LOCALSTORAGE)
+     ***************************************************************************/
+    const HISTORY_STORAGE_KEY = "rapport_controle_semi_history_v2";
+
+    function loadLocalHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveToLocalHistory(record) {
+      const history = loadLocalHistory();
+      // On sauvegarde le rapport (en allégeant si nécessaire si le stockage navigateur atteint sa limite)
+      history.unshift(record);
+      if (history.length > 20) history.length = 20;
+
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+      } catch (e) {
+        // Fallback si quota localStorage dépassé à cause de nombreuses photos haute résolution
+        const compactRecord = {
+          ...record,
+          points: record.points.map(p => ({ ...p, photos: [] }))
+        };
+        history[0] = compactRecord;
+        try {
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+        } catch (err) {
+          console.warn("Stockage local saturé");
+        }
+      }
+      refreshHistoryCounter();
+    }
+
+    function refreshHistoryCounter() {
+      document.getElementById("history-counter").textContent = loadLocalHistory().length;
+    }
+
+    function renderHistoryList() {
+      const root = document.getElementById("history-root");
+      const list = loadLocalHistory();
+      root.innerHTML = "";
+
+      if (list.length === 0) {
+        root.innerHTML = `
+          <div style="text-align:center; padding:32px 12px; color:#64748b; font-weight:600;">
+            Aucun contrôle enregistré sur cet appareil pour le moment.
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(item => {
+        const defectsCount = item.points.filter(p => p.status === "NON").length;
+        const card = document.createElement("div");
+        card.className = "history-card";
+        card.innerHTML = `
+          <div>
+            <div class="hist-badges">
+              <span class="hist-entrepot">${escapeHtml(item.entrepot)}</span>
+              <span class="hist-remorque">${escapeHtml(item.remorque)}</span>
+              <span style="font-size:0.8rem; color:#475569; font-weight:700;">Voyage #${escapeHtml(item.voyage)}</span>
+            </div>
+            <div class="hist-meta">
+              ${escapeHtml(item.datetimeFormatted)} • <strong>${escapeHtml(item.transporteur)}</strong> • Chauffeur : ${escapeHtml(item.chauffeur)}
+            </div>
+            <div class="hist-status ${defectsCount > 0 ? "ko" : "ok"}">
+              ${defectsCount > 0 ? `⚠️ ${defectsCount} DÉFAUT(S)` : "✓ CONFORME (11/11 OK)"}
+            </div>
+          </div>
+
+          <div class="hist-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn-tool" style="background:#2563eb; color:#fff; border-color:#2563eb;"
+              onclick="sendSavedReportEmail(${item.id})">
+              ✉️ E-mail
+            </button>
+            <button type="button" class="btn-tool" style="background:#16a34a; color:#fff; border-color:#16a34a;"
+              onclick="reopenSavedReport(${item.id})">
+              🖨️ PDF / Imprimer
+            </button>
+            <button type="button" class="btn-tool" style="background:#0d9488; color:#fff; border-color:#0d9488;"
+              onclick="downloadSavedReportHtml(${item.id})">
+              📥 Fiche .html
+            </button>
+            <button type="button" class="btn-tool danger" onclick="deleteSavedReport(${item.id})">
+              Supprimer
+            </button>
+          </div>
+        `;
+        root.appendChild(card);
+      });
+    }
+
+    function sendSavedReportEmail(id) {
+      const record = loadLocalHistory().find(r => r.id === id);
+      if (record) sendReportByEmail(record);
+    }
+
+    function downloadSavedReportHtml(id) {
+      const record = loadLocalHistory().find(r => r.id === id);
+      if (record) downloadReportHtml(record);
+    }
+
+    function reopenSavedReport(id) {
+      const record = loadLocalHistory().find(r => r.id === id);
+      if (!record) return;
+      openReportViewer(record, false);
+    }
+
+    function deleteSavedReport(id) {
+      const updated = loadLocalHistory().filter(r => r.id !== id);
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updated));
+      refreshHistoryCounter();
+      renderHistoryList();
+    }
+
+    /***************************************************************************
+     * 9. UTILITAIRES MODALE D'ALERTE & SÉCURITÉ HTML
+     ***************************************************************************/
+    function showCustomAlert(title, messages, isSuccess = false) {
+      const modal = document.getElementById("alert-modal");
+      const box = document.getElementById("alert-dialog-box");
+      const titleEl = document.getElementById("alert-dialog-title");
+      const listEl = document.getElementById("alert-dialog-list");
+
+      box.className = `alert-dialog ${isSuccess ? "success" : ""}`;
+      titleEl.textContent = title;
+      listEl.innerHTML = messages.map(m => `<li>${escapeHtml(m)}</li>`).join("");
+      modal.classList.remove("hidden");
+    }
+
+    function closeAlertModal() {
+      document.getElementById("alert-modal").classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
